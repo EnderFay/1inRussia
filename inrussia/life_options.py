@@ -2,10 +2,10 @@
 
 import json
 import random
-from pathlib import Path
 
-from life_choices import CHILD_CHOICES, EXPANDED_AGES, PARTNER_CHOICES, YEAR_CHAPTERS, chapter, option
-from life_finance import BUSINESS_AGES
+from .life_choices import CHILD_CHOICES, EXPANDED_AGES, PARTNER_CHOICES, YEAR_CHAPTERS, chapter, option
+from .life_finance import BUSINESS_AGES
+from .paths import STORY_DIR
 
 
 def extra_options(*ages):
@@ -170,7 +170,7 @@ def draw_year_chapter(seed, base, history, previous_options):
 
 
 def load_linked_chapters(filename, reserved_ages):
-    source = Path(__file__).resolve().parent / "data" / filename
+    source = STORY_DIR / filename
     chapters = {}
     outcomes = {}
     tracks = {}

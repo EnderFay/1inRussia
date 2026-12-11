@@ -4,7 +4,7 @@ import random
 from dataclasses import dataclass
 from typing import Optional
 
-from life_choices import PARTNER_CHOICES
+from .life_choices import PARTNER_CHOICES
 
 # Fictional annual odds: minimum age, chance of illness, chance of death if ill.
 HEALTH_ODDS = ((85, 0.033, 0.18), (70, 0.014, 0.12), (55, 0.006, 0.08), (0, 0.003, 0.07))

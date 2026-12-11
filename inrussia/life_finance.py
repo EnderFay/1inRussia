@@ -3,7 +3,7 @@
 import random
 from dataclasses import dataclass
 
-from life_choices import chapter, option
+from .life_choices import chapter, option
 
 BUSINESS_AGES = (29, 35, 43, 52)
 PAID_JOBS = {

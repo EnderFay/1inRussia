@@ -7,7 +7,8 @@ from bisect import bisect_right
 from contextlib import closing
 from datetime import date, timedelta
 from itertools import accumulate
-from pathlib import Path
+
+from .paths import DATA_DIR
 
 STORY_VERSION = 4
 PARENT_VERSION = 5
@@ -34,7 +35,7 @@ NAMED_COMPANIONS = {
     "Нижний Новгород": (("Максим", "m"), ("Кочнев", "m"), ("Андрей Вавилов", "m")),
     "Москва": (("Арина Сёмина", "f"),),
 }
-DATABASE = Path(__file__).resolve().parent / "data" / "births.sqlite3"
+DATABASE = DATA_DIR / "births.sqlite3"
 
 
 def load_catalog():

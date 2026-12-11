@@ -2,13 +2,13 @@
 
 import json
 import random
-from pathlib import Path
 
-from birth import sibling_profile
-from life_choices import CHILD_CHOICES, PARTNER_CHOICES
-from life_finance import FAMILY_FUNDS, PAID_JOBS, Finances, market_size
-from life_health import FamilyHealth
-from life_options import CAREER_ROUTES, LINKED_OUTCOMES, SCENARIO_OUTCOMES
+from .birth import sibling_profile
+from .life_choices import CHILD_CHOICES, PARTNER_CHOICES
+from .life_finance import FAMILY_FUNDS, PAID_JOBS, Finances, market_size
+from .life_health import FamilyHealth
+from .life_options import CAREER_ROUTES, LINKED_OUTCOMES, SCENARIO_OUTCOMES
+from .paths import STORY_DIR
 
 DECISION_AGES = (8, 16, 29, 54)
 
@@ -76,7 +76,7 @@ STAGES = (
     (61, "На новом ритме", ("warm", "ordinary", "good", "hard")),
     (78, "Поздние годы", ("warm", "ordinary", "good", "hard")),
 )
-AMBIENT_NOTES = json.loads((Path(__file__).resolve().parent / "data" / "life-atmosphere.json").read_text("utf-8"))
+AMBIENT_NOTES = json.loads((STORY_DIR / "life-atmosphere.json").read_text("utf-8"))
 
 
 def work_status(age, decisions, career=None, *, financial=False):

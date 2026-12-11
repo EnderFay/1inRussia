@@ -2,8 +2,8 @@
 
 import random
 
-from life_choices import chapter, option
-from life_finance import CAREER_BREAK_EXPENSES, money_text
+from .life_choices import chapter, option
+from .life_finance import CAREER_BREAK_EXPENSES, money_text
 
 TURNING_AGES = (8, 9, 12, 53, 55)
 SITUATION_AGES = (8, 11, 12, 15, 41, 53, 55, 57, 74)

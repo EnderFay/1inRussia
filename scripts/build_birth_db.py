@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-HERE = Path(__file__).resolve().parent
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 SCHEMA = """
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE region (
@@ -37,8 +37,8 @@ CREATE TABLE income (label TEXT PRIMARY KEY);
 
 
 def build():
-    data = json.loads((HERE / "birth-seed.json").read_text("utf-8"))
-    with NamedTemporaryFile(dir=HERE, suffix=".sqlite3", delete=False) as temp:
+    data = json.loads((DATA_DIR / "birth-seed.json").read_text("utf-8"))
+    with NamedTemporaryFile(dir=DATA_DIR, suffix=".sqlite3", delete=False) as temp:
         temporary_path = Path(temp.name)
     try:
         with closing(sqlite3.connect(temporary_path)) as db:
@@ -47,7 +47,7 @@ def build():
                 (key, str(data[key])) for key in ("year", "births_source", "life_expectancy_source")
             ))
             db.executemany("INSERT INTO region VALUES (?, ?, ?, ?, ?, ?, ?)", data["regions"])
-            with (HERE / "cities.csv").open(encoding="utf-8", newline="") as cities:
+            with (DATA_DIR / "cities.csv").open(encoding="utf-8", newline="") as cities:
                 db.executemany(
                     """INSERT INTO city VALUES (
                         :id, :name, :region, :latitude, :longitude, :population,
@@ -64,7 +64,7 @@ def build():
             db.executemany("INSERT INTO parent_job VALUES (?, ?, ?, ?)", data["parent_jobs"])
             db.executemany("INSERT INTO income VALUES (?)", ((income,) for income in data["incomes"]))
             db.commit()
-        temporary_path.replace(HERE / "births.sqlite3")
+        temporary_path.replace(DATA_DIR / "births.sqlite3")
     finally:
         temporary_path.unlink(missing_ok=True)
 

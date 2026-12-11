@@ -7,7 +7,7 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 GRID_STEPS_PER_DEGREE = 10
 KM_PER_DEGREE = 111.2
 WATER_OVERRIDES = {
@@ -103,7 +103,7 @@ def build(relief, coastline, lakes, rivers):
     lake_index = water_index(lake for lake in lake_features if lake not in sea_lakes)
     river_index = water_index(features(rivers))
     result = {}
-    with (HERE / "cities.csv").open(encoding="utf-8", newline="") as source:
+    with (DATA_DIR / "cities.csv").open(encoding="utf-8", newline="") as source:
         for city in csv.DictReader(source):
             lat = float(city["latitude"])
             lon = float(city["longitude"]) % 360
@@ -115,7 +115,7 @@ def build(relief, coastline, lakes, rivers):
             result[city["id"]] = {"ground": terrain(grid, lat, lon), "water": water}
 
     rows = (json.dumps(key) + ":" + json.dumps(value, separators=(",", ":")) for key, value in result.items())
-    (HERE / "city-terrain.json").write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
+    (DATA_DIR / "city-terrain.json").write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

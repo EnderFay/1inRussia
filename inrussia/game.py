@@ -3,39 +3,39 @@
 import json
 import random
 from datetime import date
-from pathlib import Path
 
-from birth import (
+from .birth import (
     CITIES, CITY_TERRAIN, CITY_VERSION, CONNECTIONS_VERSION, EXPANDED_STORY_VERSION, FAMILY_VERSION, FINANCIAL_CHOICES_VERSION,
     JOURNEYS_VERSION, LIFE_PATHS_VERSION, LIFE_SITUATIONS_VERSION, LINKED_CHOICES_VERSION, PARENT_VERSION,
     RANDOM_CHOICES_VERSION, REGION_VERSION,
     SCENARIO_VERSION, SIMULATION_VERSION, STORY_VERSION, TURNING_POINTS_VERSION, VARIED_SITUATIONS_VERSION,
     YEAR_CHOICES_VERSION, birth_record,
 )
-from life_choices import (
+from .life_choices import (
     CHILD_CHOICES, EXPANDED_AGES, FAMILY_DECISION_AGES, LATE_CHAPTERS, RELATIONSHIP_DECISION_AGES, STORY_AGES,
     WORK_DECISION_AGES, YEAR_CHAPTERS, another_child_chapter, chapter, option, relationship_chapter, story_chapter,
     work_schedule_chapter,
 )
-from life_connections import LifeConnections
-from life_finance import (
+from .life_connections import LifeConnections
+from .life_finance import (
     BUSINESS_AGES, HOUSING_DECISION_AGES, RESOURCE_AGES, SIMULATION_BUSINESS_AGES, TEEN_JOB, business_chapter,
     decision_impact, housing_chapter, market_size, money_text, resource_chapter, treatment_chapter,
 )
-from life_health import MAX_AGE, LifeHealth
-from life_options import (
+from .life_health import MAX_AGE, LifeHealth
+from .life_options import (
     JOURNEY_CHAPTERS, JOURNEY_TRACKS, LINKED_CHAPTERS, SCENARIO_CHAPTERS, draw_linked_chapter, draw_scenario_chapter,
     draw_year_chapter, name_destination, scenario_ages,
 )
-from life_story import DECISION_AGES, LOCAL_JOBS, simulation_effects, updated_caps, yearly_scenes
-from life_turning_points import (
+from .life_story import DECISION_AGES, LOCAL_JOBS, simulation_effects, updated_caps, yearly_scenes
+from .life_turning_points import (
     CORE_LINKED_AGES, CORE_SCENARIO_AGES, CORE_STORY_AGES, SITUATION_AGES, TEEN_CONVERSATION_AGE, TRANSFER_KEYS,
     TURNING_AGES, alcohol_conversation, damaged_appliance, difficult_commute, flatshare, graduation_chapter,
     help_parent, home_alone, injury_recovery, job_loss_chapter, neighbours_help, profile_job, recovery_chapter,
     safer_home, savings_at_risk, school_opportunity, situational_plan, study_transfer, teen_party,
 )
+from .paths import DATA_DIR
 
-DATA = json.loads((Path(__file__).parent / "data" / "regions.json").read_text("utf-8"))
+DATA = json.loads((DATA_DIR / "regions.json").read_text("utf-8"))
 LEGACY_VERSION = 1
 RELOCATION_CITIES = tuple(city for city in CITIES if city["name"] in {
     "Екатеринбург", "Казань", "Красноярск", "Нижний Новгород", "Петрозаводск", "Сочи",

@@ -2,9 +2,9 @@
 
 import random
 
-from birth import NAMES
-from life_choices import chapter, option
-from life_finance import DACHA_RENT, DACHA_SALE, DACHA_UPKEEP, SIMULATION_BUSINESS_AGES, business_cost, market_size, money_text
+from .birth import NAMES
+from .life_choices import chapter, option
+from .life_finance import DACHA_RENT, DACHA_SALE, DACHA_UPKEEP, SIMULATION_BUSINESS_AGES, business_cost, market_size, money_text
 
 
 def connection_schedule(seed, occupied, career_break):
