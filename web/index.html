@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c23">
+  <title>1inRussia — симулятор жизни</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./life.css">
+  <script src="./scene.js" defer></script>
+  <script src="./life.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="./" id="home-link" class="wordmark"><img src="./icon.svg" class="mark" alt="" width="32" height="32">1inRussia</a>
+    <nav aria-label="Об игре">
+      <button id="share" class="text-button">Поделиться</button>
+      <button id="about" class="text-button">Как играть</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="message" role="status" hidden></p>
+    <section id="intro" class="spread">
+      <div class="lead">
+        <p class="eyebrow">Симулятор жизни в России</p>
+        <h1 id="home-title" tabindex="-1">Где начнётся <em>ваша жизнь?</em></h1>
+        <p class="deck">Место и семью определит жребий. Дальше вы решаете, чему учиться, с кем работать и что оставить после себя.</p>
+        <div class="actions">
+          <button id="start" class="primary" disabled>Родиться <span aria-hidden="true">↗</span></button>
+          <button id="resume" class="secondary" hidden>Продолжить историю</button>
+        </div>
+      </div>
+      <div class="panel atlas">
+        <div class="panel-head">
+          <h2>Карта рождения</h2>
+        </div>
+        <div class="map" id="home-map"></div>
+        <div class="map-tools">
+          <details class="places">
+            <summary>Найти город</summary>
+            <label for="city-search" class="visually-hidden">Название города или региона</label>
+            <input id="city-search" type="search" placeholder="Город или регион" autocomplete="off">
+            <p id="city-count" role="status"></p>
+            <ul id="map-places"></ul>
+          </details>
+          <button id="reset-map" class="text-button" hidden>Вся Россия</button>
+          <p id="inspected-place" role="status" hidden></p>
+          <p id="coverage" class="map-note"></p>
+        </div>
+        <button id="source" class="text-button panel-source">Как рассчитаны шансы <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section id="drawing" class="draw-layout" hidden>
+      <div class="draw-heading">
+        <p class="eyebrow">Место рождения</p>
+        <h1 id="draw-title" tabindex="-1" aria-live="polite">Жребий выпал</h1>
+      </div>
+      <div class="panel atlas">
+        <div class="map" id="draw-map"></div>
+        <div class="draw-caption">
+          <div><h2 id="draw-place"></h2><p id="draw-odds"></p></div>
+          <div class="actions">
+            <button id="zoom-draw-map" class="secondary" aria-pressed="false">Приблизить</button>
+            <button id="show-record" class="primary">Открыть карточку <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+      <p class="map-note">Точки показывают центры городов. Выбранное место отмечено кольцом.</p>
+    </section>
+
+    <section id="record" class="record-layout" hidden>
+      <article class="panel certificate">
+        <div class="panel-head">
+          <span class="eyebrow">Карточка рождения</span>
+          <time id="record-date" class="map-meta"></time>
+        </div>
+        <h1 id="record-name" tabindex="-1"></h1>
+        <p id="record-place" class="deck"></p>
+        <p id="record-summary" class="record-summary"></p>
+        <dl id="record-facts" class="facts"></dl>
+        <div class="actions record-actions">
+          <button id="begin-life" class="primary">Начать жизнь <span aria-hidden="true">→</span></button>
+          <button id="share-record" class="secondary">Поделиться карточкой</button>
+        </div>
+      </article>
+      <div class="record-side">
+        <aside class="panel atlas">
+          <div class="panel-head"><h2>Место на карте</h2></div>
+          <div class="map" id="record-map"></div>
+          <div id="region-metrics" class="map-caption"></div>
+        </aside>
+        <aside class="panel newborns">
+          <h2>Родились вместе с вами</h2>
+          <ul id="companions"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="playing" class="life-board" aria-labelledby="scene-title" hidden>
+      <header class="life-header">
+        <div>
+          <p id="stage" class="eyebrow"></p>
+          <h1 id="scene-title" tabindex="-1"></h1>
+          <p id="life-place"></p>
+        </div>
+        <div class="life-clock">
+          <div class="life-age"><span>Возраст</span><strong id="life-age">0</strong></div>
+          <div class="clock-body">
+            <div class="clock-info"><span id="life-calendar"></span><span id="life-clock-state"></span></div>
+            <progress id="year-progress" max="1" value="0" aria-label="Ход текущего года"></progress>
+          </div>
+        </div>
+      </header>
+      <div class="life-main">
+        <article class="panel life-player">
+          <div class="life-controls" aria-label="Управление временем">
+            <button id="life-pause" class="secondary">Пауза</button>
+            <label class="life-speed"><span class="visually-hidden">Скорость</span>
+              <select id="life-speed">
+                <option value="1">×1</option><option value="2">×2</option>
+                <option value="4">×4</option><option value="8">×8</option>
+              </select>
+            </label>
+            <button id="life-next" class="primary">К решению <span aria-hidden="true">→</span></button>
+          </div>
+          <section id="life-news" class="life-news" aria-labelledby="life-news-title" aria-live="polite" hidden>
+            <h2 id="life-news-title">События года</h2>
+            <ul id="life-news-list"></ul>
+          </section>
+          <figure class="life-view">
+            <canvas id="life-scene" width="420" height="172" aria-hidden="true"></canvas>
+            <figcaption>
+              <div><span id="scene-caption"></span><span id="scene-household" class="scene-household"></span></div>
+              <span id="progress" class="map-meta"></span>
+            </figcaption>
+          </figure>
+          <div class="life-options">
+            <label class="life-speed life-outfit">Одежда героя
+              <select id="life-outfit">
+                <option value="auto">По ситуации</option>
+              </select>
+            </label>
+            <fieldset id="year-focus" hidden>
+              <legend>Занятие на этот год</legend>
+              <div id="focus-options"></div>
+              <small id="focus-effect"></small>
+            </fieldset>
+          </div>
+          <div id="life-turn" class="life-turn" hidden>
+            <h2 id="decision-title" tabindex="-1"></h2>
+            <p id="story"></p>
+            <div id="choices" class="choices"></div>
+            <button type="button" id="defer-decision" class="text-button" hidden>Вернуться к выбору позже</button>
+          </div>
+        </article>
+        <aside class="life-aside">
+          <section class="panel life-card">
+            <h2>Самочувствие</h2>
+            <dl id="life-stats" class="life-stats"></dl>
+            <dl id="life-work" class="life-work"></dl>
+          </section>
+        </aside>
+      </div>
+      <section class="panel life-details" aria-label="Подробности жизни">
+        <div class="life-tabs" aria-label="Разделы жизни">
+          <button type="button" data-view="diary" aria-pressed="true">Жизнь</button>
+          <button type="button" data-view="money" aria-pressed="false">Деньги</button>
+          <button type="button" data-view="family" aria-pressed="false">Семья</button>
+          <button type="button" data-view="peers" aria-pressed="false">Ровесники</button>
+          <button type="button" data-view="timeline" aria-pressed="false">Карта жизни</button>
+        </div>
+        <div id="diary" class="life-details-body">
+          <div class="life-diary-head">
+            <h2>Годы жизни</h2>
+            <label class="life-bookmarks"><input id="bookmarks-only" type="checkbox"> Только отмеченные</label>
+          </div>
+          <ol id="entries" class="life-entries"></ol>
+        </div>
+        <div id="money" class="life-details-body" hidden>
+          <h2 id="money-title">Деньги за год</h2>
+          <dl id="life-money" class="life-facts"></dl>
+          <p class="map-note">Суммы в рублях рассчитаны по игровым правилам.</p>
+        </div>
+        <div id="family" class="life-details-body" hidden>
+          <h2>Дом и близкие</h2>
+          <dl id="life-family" class="life-facts"></dl>
+        </div>
+        <div id="peers" class="life-details-body" hidden>
+          <h2>Родились вместе с вами</h2>
+          <ul id="life-peers" class="life-peers"></ul>
+          <p id="no-peers" class="map-note" hidden>В карточке этой истории нет ровесников.</p>
+        </div>
+        <div id="timeline" class="life-details-body" hidden>
+          <h2>Карта прожитых лет</h2>
+          <p class="map-note">Выберите прожитый год, чтобы вспомнить его события.</p>
+          <div id="life-years" class="life-years" aria-label="Возраст и ключевые решения"></div>
+          <p id="year-memory" class="year-memory" aria-live="polite"></p>
+        </div>
+      </section>
+    </section>
+    <noscript>Для прохождения включите JavaScript в браузере.</noscript>
+  </main>
+
+  <footer><span>1inRussia</span><button id="footer-source" class="text-button">Данные и источники</button></footer>
+  <dialog id="details" aria-labelledby="details-title">
+    <form method="dialog"><button class="text-button" aria-label="Закрыть">Закрыть ×</button></form>
+    <h2 id="details-title">Как играть</h2>
+    <p>Нажмите «Родиться». Карта покажет ваш город. Затем откройте карточку рождения и начните историю.</p>
+    <button id="details-tour" class="secondary">Посмотреть управление</button>
+    <p>Шанс города в игре пропорционален оценке численности населения. Оценки по разным городам относятся к разным датам. Имена и семейные обстоятельства генерируются из авторского каталога. События, продолжительность жизни и состояние при рождении определяются игровыми правилами.</p>
+    <ul class="sources">
+      <li><a href="https://github.com/hflabs/city" target="_blank" rel="noopener noreferrer">HFLabs / DaData · каталог городов, CC BY-SA 4.0</a></li>
+      <li><a href="https://www.geonames.org/export/" target="_blank" rel="noopener noreferrer">GeoNames · сверка координат, выгрузка 21 ноября 2026 г., CC BY</a></li>
+      <li><a href="https://rosstat.gov.ru/folder/12781" target="_blank" rel="noopener noreferrer">Росстат · оценки численности населения</a></li>
+      <li><a href="https://rosstat.gov.ru/storage/mediabank/RUS_SDG_in_Russia_2024.pdf" target="_blank" rel="noopener noreferrer">Росстат · продолжительность жизни для старых прохождений, 2023 г.</a></li>
+      <li><a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth · контуры, берега, реки и озёра</a></li>
+      <li><a href="https://oceanwatch.aoml.noaa.gov/erddap/griddap/etopo360.html" target="_blank" rel="noopener noreferrer">NOAA ETOPO1 · рельеф</a></li>
+    </ul>
+  </dialog>
+  <dialog id="life-tour" aria-labelledby="tour-title">
+    <form method="dialog"><button class="text-button">Пропустить</button></form>
+    <p id="tour-step" class="map-meta"></p>
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="actions">
+      <button id="tour-back" class="secondary">Назад</button>
+      <button id="tour-next" class="primary">Далее</button>
+    </div>
+  </dialog>
+  <dialog id="life-recap" aria-labelledby="recap-title">
+    <form method="dialog"><button class="text-button">Закрыть</button></form>
+    <h2 id="recap-title">Итоги жизни</h2>
+    <p id="recap-summary"></p>
+    <dl id="recap-facts" class="life-facts"></dl>
+    <figure class="recap-chart">
+      <figcaption>Доход и накопления по годам</figcaption>
+      <div id="recap-money"></div>
+      <p class="map-note">Голубая линия — личный доход, янтарная — накопления.</p>
+    </figure>
+    <figure class="recap-chart">
+      <figcaption>Настроение по годам</figcaption>
+      <div id="recap-mood" class="recap-mood" aria-hidden="true"></div>
+      <p class="map-note">Светлые оттенки обозначают более высокое настроение.</p>
+    </figure>
+    <div class="actions">
+      <button id="recap-replay" class="primary">Вспомнить события</button>
+      <button id="recap-share" class="secondary">Поделиться итогом</button>
+    </div>
+    <h3>Вся история</h3>
+    <ol id="recap-years" class="recap-years"></ol>
+  </dialog>
+  <dialog id="life-replay" aria-labelledby="replay-title">
+    <div class="replay-header">
+      <h2 id="replay-title">Воспоминания</h2>
+      <form method="dialog"><button class="text-button">К итогам</button></form>
+    </div>
+    <button id="replay-card" class="replay-card" type="button" aria-describedby="replay-age replay-memory">
+      <canvas id="replay-scene" width="420" height="172" aria-hidden="true"></canvas>
+    </button>
+    <div id="replay-age" class="map-meta"></div>
+    <div id="replay-memory" role="region" aria-label="Текст воспоминания" aria-live="polite" tabindex="0"></div>
+    <div class="replay-timeline">
+      <div class="replay-track">
+        <div id="replay-ticks" aria-hidden="true"></div>
+        <input id="replay-year" type="range" min="0" step="1" aria-label="Год воспоминания">
+      </div>
+      <div class="replay-dates map-meta"><span id="replay-start"></span><span id="replay-end"></span></div>
+    </div>
+    <div class="replay-footer">
+      <p class="replay-hint map-note" id="replay-hint"></p>
+      <button class="text-button" id="replay-origin" type="button" hidden>С чего всё началось</button>
+    </div>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog"><button class="text-button" aria-label="Закрыть">Закрыть ×</button></form>
+    <h2 id="share-title">Поделиться игрой</h2>
+    <label for="share-url">Ссылка на главную страницу</label>
+    <input id="share-url" type="url" readonly>
+    <label id="share-note-label" for="share-note" hidden>Текст для отправки</label>
+    <textarea id="share-note" rows="4" readonly hidden></textarea>
+  </dialog>
+</body>
+</html>
